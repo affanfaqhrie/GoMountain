@@ -50,11 +50,11 @@ export default function PostsPanel() {
     adminApi.mountains
       .get(mountainId)
       .then(setMountain)
-      .catch(() => { });
+      .catch(() => {});
     adminApi.trails
       .list(mountainId)
       .then((all) => setTrail(all.find((t) => String(t.id) === String(trailId)) ?? null))
-      .catch(() => { });
+      .catch(() => {});
     adminApi.posts
       .list(trailId)
       .then(setRows)
@@ -89,23 +89,31 @@ export default function PostsPanel() {
   };
 
   return (
-    <main className="admin-panel">
+    <div className="adm-container">
       <nav className="admin-crumbs">
-        <Link to="/admin">Gunung</Link>
+        <Link to="/admin/gunung">Data Gunung</Link>
         <span aria-hidden="true">/</span>
         <Link to={`/admin/gunung/${mountainId}`}>{mountain?.name ?? '…'}</Link>
         <span aria-hidden="true">/</span>
         <strong>{trail?.name ?? '…'}</strong>
       </nav>
-      <div className="admin-panel-head">
+
+      <div className="adm-trails-head">
         <div>
           <h1>Pos — {trail?.name ?? ''}</h1>
-          <p className="admin-sub">
+          <p className="adm-date">
             {rows ? `${rows.length} titik` : 'Memuat…'} · urutan seq dari basecamp ke puncak
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => { setError(''); setEditing('new'); }}>
-          <IconPlus size={18} />
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => {
+            setError('');
+            setEditing('new');
+          }}
+        >
+          <IconPlus size={16} />
           Tambah pos
         </button>
       </div>
@@ -116,7 +124,7 @@ export default function PostsPanel() {
         </p>
       )}
 
-      <div className="admin-table-wrap admin-card">
+      <div className="adm-card admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -141,10 +149,23 @@ export default function PostsPanel() {
                 <td className="num">{r.distance_km != null ? `${r.distance_km} km` : '—'}</td>
                 <td>{r.note ?? '—'}</td>
                 <td className="row-actions">
-                  <button type="button" className="admin-icon-btn" onClick={() => { setError(''); setEditing(r); }} aria-label={`Edit ${r.name}`}>
+                  <button
+                    type="button"
+                    className="admin-icon-btn"
+                    onClick={() => {
+                      setError('');
+                      setEditing(r);
+                    }}
+                    aria-label={`Edit ${r.name}`}
+                  >
                     <IconEdit />
                   </button>
-                  <button type="button" className="admin-icon-btn danger" onClick={() => remove(r)} aria-label={`Hapus ${r.name}`}>
+                  <button
+                    type="button"
+                    className="admin-icon-btn danger"
+                    onClick={() => remove(r)}
+                    aria-label={`Hapus ${r.name}`}
+                  >
                     <IconTrash />
                   </button>
                 </td>
@@ -152,7 +173,7 @@ export default function PostsPanel() {
             ))}
           </tbody>
         </table>
-        {rows && rows.length === 0 && <p className="admin-empty">Belum ada pos untuk jalur ini.</p>}
+        {rows && rows.length === 0 && <p className="adm-empty">Belum ada pos untuk jalur ini.</p>}
       </div>
 
       {editing && (
@@ -166,6 +187,6 @@ export default function PostsPanel() {
           onSubmit={save}
         />
       )}
-    </main>
+    </div>
   );
 }

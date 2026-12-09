@@ -1,9 +1,10 @@
-// CRUD gunung (mountains). Klik baris → kelola jalur gunung itu.
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+// CRUD gunung (mountains). Tampilan mengikuti desain Data Gunung admin dengan 4 kartu statistik.
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { adminApi, apiErrorMessage } from '../services/api.js';
+import { useAdminOverview } from './useAdminOverview.js';
 import EntityModal from './EntityModal.jsx';
-import { IconEdit, IconPlus, IconRoute, IconTrash } from '../components/icons.jsx';
+import { IconEdit, IconMountain, IconPlus, IconRoute, IconTrash } from '../components/icons.jsx';
 
 const FIELDS = [
   { name: 'slug', label: 'Slug URL (mis. merbabu)', required: true, placeholder: 'merbabu' },
@@ -35,19 +36,13 @@ const toPayload = (v) =>
     }),
   );
 
+const formatMdpl = (n) => new Intl.NumberFormat('id-ID').format(n);
+
 export default function MountainsPanel() {
-  const [rows, setRows] = useState(null);
+  const { mountains, trailsByMountain, stats, statusOfMountain, error, setError, reload } = useAdminOverview();
   const [editing, setEditing] = useState(null); // null | 'new' | row
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const load = useCallback(() => {
-    adminApi.mountains
-      .list(true)
-      .then(setRows)
-      .catch((err) => setError(apiErrorMessage(err)));
-  }, []);
-  useEffect(load, [load]);
+  const navigate = useNavigate();
 
   const save = async (values) => {
     setBusy(true);
@@ -56,7 +51,7 @@ export default function MountainsPanel() {
       if (editing === 'new') await adminApi.mountains.create(toPayload(values));
       else await adminApi.mountains.update(editing.id, toPayload(values));
       setEditing(null);
-      load();
+      await reload();
     } catch (err) {
       setError(apiErrorMessage(err));
     } finally {
@@ -69,24 +64,32 @@ export default function MountainsPanel() {
     setError('');
     try {
       await adminApi.mountains.remove(row.id);
-      load();
+      await reload();
     } catch (err) {
       setError(apiErrorMessage(err));
     }
   };
 
   return (
-    <main className="admin-panel">
-      <div className="admin-panel-head">
-        <div>
-          <h1>Gunung</h1>
-          <p className="admin-sub">{rows ? `${rows.length} gunung terdaftar` : 'Memuat…'}</p>
+    <div className="adm-container">
+      <section className="adm-stats" aria-label="Statistik gunung dan jalur">
+        <div className="adm-stat-card">
+          <p className="adm-stat-label">Total gunung</p>
+          <p className="adm-stat-val green">{mountains ? stats.mountains : '—'}</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => { setError(''); setEditing('new'); }}>
-          <IconPlus size={18} />
-          Tambah gunung
-        </button>
-      </div>
+        <div className="adm-stat-card">
+          <p className="adm-stat-label">Total jalur</p>
+          <p className="adm-stat-val">{mountains ? stats.trails : '—'}</p>
+        </div>
+        <div className="adm-stat-card">
+          <p className="adm-stat-label">Terverifikasi</p>
+          <p className="adm-stat-val green">{mountains ? stats.verified : '—'}</p>
+        </div>
+        <div className="adm-stat-card">
+          <p className="adm-stat-label">Belum dikonfirmasi</p>
+          <p className="adm-stat-val amber">{mountains ? stats.unconfirmed : '—'}</p>
+        </div>
+      </section>
 
       {error && (
         <p className="form-alert" role="alert">
@@ -94,53 +97,92 @@ export default function MountainsPanel() {
         </p>
       )}
 
-      <div className="admin-table-wrap admin-card">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Nama</th>
-              <th>Slug</th>
-              <th>Wilayah</th>
-              <th className="num">Tinggi</th>
-              <th className="num">Jalur</th>
-              <th>Status</th>
-              <th aria-label="Aksi"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows?.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <strong>{r.name}</strong>
-                </td>
-                <td>
-                  <code>{r.slug}</code>
-                </td>
-                <td>{r.regency}</td>
-                <td className="num">{r.elevation_mdpl} mdpl</td>
-                <td className="num">{r.trail_count}</td>
-                <td>
-                  <span className={`admin-badge ${r.is_published ? 'on' : 'off'}`}>
-                    {r.is_published ? 'Tampil' : 'Draft'}
+      <section className="adm-card" aria-label="Daftar data gunung">
+        <div className="adm-card-head">
+          <h2>Data gunung</h2>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => {
+              setError('');
+              setEditing('new');
+            }}
+          >
+            <IconPlus size={16} />
+            Tambah gunung
+          </button>
+        </div>
+
+        <div className="adm-mtn-list">
+          {mountains?.map((r) => {
+            const st = statusOfMountain(r);
+            const trailCount = trailsByMountain[r.id]?.length ?? r.trail_count ?? 0;
+            return (
+              <div key={r.id} className="adm-mtn-row">
+                <div
+                  className="adm-mtn-main"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate(`/admin/gunung/${r.id}`)}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate(`/admin/gunung/${r.id}`)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <span className="adm-mtn-thumb" aria-hidden="true">
+                    <IconMountain size={18} />
                   </span>
-                </td>
-                <td className="row-actions">
-                  <Link className="admin-icon-btn" to={`/admin/gunung/${r.id}`} title="Kelola jalur" aria-label={`Kelola jalur ${r.name}`}>
-                    <IconRoute />
-                  </Link>
-                  <button type="button" className="admin-icon-btn" onClick={() => { setError(''); setEditing(r); }} aria-label={`Edit ${r.name}`}>
-                    <IconEdit />
-                  </button>
-                  <button type="button" className="admin-icon-btn danger" onClick={() => remove(r)} aria-label={`Hapus ${r.name}`}>
-                    <IconTrash />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows && rows.length === 0 && <p className="admin-empty">Belum ada gunung. Tambahkan yang pertama.</p>}
-      </div>
+                  <div className="adm-mtn-info">
+                    <p className="adm-mtn-name">{r.name}</p>
+                    <p className="adm-mtn-meta-mobile">
+                      {formatMdpl(r.elevation_mdpl)} mdpl · {trailCount} jalur
+                    </p>
+                  </div>
+                  <div className="adm-mtn-cols">
+                    <span className="adm-mtn-col">{formatMdpl(r.elevation_mdpl)} mdpl</span>
+                    <span className="adm-mtn-col">{trailCount} jalur</span>
+                  </div>
+                </div>
+
+                <div className="adm-mtn-right">
+                  <span className={`adm-pill-badge ${st.key}`}>{st.label}</span>
+                  <div className="adm-row-actions">
+                    <Link
+                      className="admin-icon-btn"
+                      to={`/admin/gunung/${r.id}`}
+                      title="Kelola jalur"
+                      aria-label={`Kelola jalur ${r.name}`}
+                    >
+                      <IconRoute size={18} />
+                    </Link>
+                    <button
+                      type="button"
+                      className="admin-icon-btn"
+                      onClick={() => {
+                        setError('');
+                        setEditing(r);
+                      }}
+                      aria-label={`Edit ${r.name}`}
+                    >
+                      <IconEdit size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-icon-btn danger"
+                      onClick={() => remove(r)}
+                      aria-label={`Hapus ${r.name}`}
+                    >
+                      <IconTrash size={18} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {mountains && mountains.length === 0 && (
+            <p className="adm-empty">Belum ada gunung. Tambahkan yang pertama.</p>
+          )}
+          {!mountains && <p className="adm-empty">Memuat data gunung…</p>}
+        </div>
+      </section>
 
       {editing && (
         <EntityModal
@@ -153,6 +195,6 @@ export default function MountainsPanel() {
           onSubmit={save}
         />
       )}
-    </main>
+    </div>
   );
 }
