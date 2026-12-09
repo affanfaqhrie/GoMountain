@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMax slice">
+  <!-- Latar belakang pegunungan berkabut: langit pastel, lapisan gunung sage, pohon segitiga -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7e6c6"/>
+      <stop offset=".42" stop-color="#ebe9cd"/>
+      <stop offset=".62" stop-color="#ece9cf"/>
+    </linearGradient>
+    <radialGradient id="glowTeal" cx=".18" cy="0" r=".62">
+      <stop offset="0" stop-color="#c2dbda"/>
+      <stop offset=".6" stop-color="#c9dedb" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#c9dedb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowWarm" cx=".85" cy=".04" r=".5">
+      <stop offset="0" stop-color="#f0ecbe" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#f0ecbe" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#edeacf" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#edeacf" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#edeacf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mist2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#edeacf" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#edeacf" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#edeacf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mist3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#edeacf" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#edeacf" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#edeacf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="deep" gradientUnits="userSpaceOnUse" x1="0" y1="980" x2="0" y2="1200">
+      <stop offset="0" stop-color="#6d9778"/>
+      <stop offset=".55" stop-color="#57815f"/>
+      <stop offset="1" stop-color="#527b5b"/>
+    </linearGradient>
+    <linearGradient id="bottomGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ba183" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7ba183" stop-opacity=".4"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-120%" width="180%" height="340%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+
+  <!-- Langit -->
+  <rect width="1440" height="1200" fill="url(#sky)"/>
+  <rect width="1440" height="760" fill="url(#glowTeal)"/>
+  <rect width="1440" height="760" fill="url(#glowWarm)"/>
+
+  <!-- Awan tipis -->
+  <g filter="url(#soft)" fill="#f6f4e4">
+    <ellipse cx="180" cy="150" rx="150" ry="32" opacity=".45"/>
+    <ellipse cx="430" cy="100" rx="110" ry="24" opacity=".35"/>
+    <ellipse cx="770" cy="70" rx="90" ry="20" opacity=".3"/>
+    <ellipse cx="1070" cy="180" rx="170" ry="34" opacity=".4"/>
+    <ellipse cx="1310" cy="95" rx="120" ry="24" opacity=".32"/>
+  </g>
+
+  <!-- Barisan gunung belakang (paling kabur) -->
+  <path d="M0 656 L150 512 L260 596 L430 468 L560 600 L700 502 L830 622 L1000 520 L1130 630 L1290 540 L1440 616 V1200 H0 Z" fill="#d6e3d9" opacity=".9"/>
+  <rect y="490" width="1440" height="330" fill="url(#mist1)"/>
+
+  <!-- Barisan gunung tengah -->
+  <path d="M0 930 L130 776 L270 884 L450 700 L610 862 L780 736 L920 872 L1090 758 L1230 886 L1360 800 L1440 880 V1200 H0 Z" fill="#aebfb0"/>
+  <rect y="770" width="1440" height="330" fill="url(#mist2)"/>
+
+  <!-- Barisan gunung depan -->
+  <path d="M0 1112 L190 954 L350 1064 L560 892 L740 1044 L920 926 L1100 1074 L1280 944 L1440 1082 V1200 H0 Z" fill="#8fad9c"/>
+  <rect y="930" width="1440" height="250" fill="url(#mist3)"/>
+
+  <!-- Tanah hijau tua -->
+  <path d="M0 1140 L170 1020 L330 1120 L520 990 L700 1110 L880 1010 L1060 1128 L1240 1030 L1440 1130 V1200 H0 Z" fill="url(#deep)"/>
+
+  <!-- Pohon segitiga: besar lembut + pinus kecil -->
+  <g>
+    <path d="M-40 1200 L160 880 L360 1200 Z" fill="#4e7457" opacity=".25"/>
+    <path d="M240 1200 L440 920 L640 1200 Z" fill="#7fa686" opacity=".22"/>
+    <path d="M560 1200 L780 860 L1000 1200 Z" fill="#4e7457" opacity=".28"/>
+    <path d="M900 1200 L1090 930 L1280 1200 Z" fill="#7fa686" opacity=".22"/>
+    <path d="M1180 1200 L1390 890 L1600 1200 Z" fill="#4e7457" opacity=".25"/>
+    <path d="M90 1200 L150 1040 L210 1200 Z" fill="#466e52" opacity=".35"/>
+    <path d="M330 1200 L380 1080 L430 1200 Z" fill="#7fa686" opacity=".32"/>
+    <path d="M470 1200 L530 1020 L590 1200 Z" fill="#466e52" opacity=".35"/>
+    <path d="M660 1200 L715 1060 L770 1200 Z" fill="#7fa686" opacity=".3"/>
+    <path d="M820 1200 L880 1030 L940 1200 Z" fill="#466e52" opacity=".35"/>
+    <path d="M990 1200 L1040 1075 L1090 1200 Z" fill="#7fa686" opacity=".3"/>
+    <path d="M1120 1200 L1180 1035 L1240 1200 Z" fill="#466e52" opacity=".35"/>
+    <path d="M1290 1200 L1340 1080 L1390 1200 Z" fill="#7fa686" opacity=".3"/>
+  </g>
+
+  <!-- Kabut tipis di tepi bawah -->
+  <rect y="1120" width="1440" height="80" fill="url(#bottomGlow)"/>
+</svg>

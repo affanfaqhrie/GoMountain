@@ -1,0 +1,78 @@
+{
+  "merbabu": {
+    "n": 385,
+    "k": 128,
+    "cellM": 48,
+    "halfWidthKm": 15,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1500, "kind": "farmland" },
+      { "untilM": 2300, "kind": "forest" },
+      { "untilM": 2950, "kind": "grass" },
+      { "untilM": null, "kind": "rock" }
+    ]
+  },
+  "prau": {
+    "n": 385,
+    "k": 128,
+    "cellM": 40,
+    "halfWidthKm": 10,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1900, "kind": "farmland" },
+      { "untilM": 2300, "kind": "forest" },
+      { "untilM": null, "kind": "grass" }
+    ]
+  },
+  "sindoro": {
+    "n": 385,
+    "k": 128,
+    "cellM": 44,
+    "halfWidthKm": 13,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1700, "kind": "farmland" },
+      { "untilM": 2400, "kind": "forest" },
+      { "untilM": 2950, "kind": "grass" },
+      { "untilM": null, "kind": "rock" }
+    ]
+  },
+  "sumbing": {
+    "n": 385,
+    "k": 128,
+    "cellM": 48,
+    "halfWidthKm": 14,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1600, "kind": "farmland" },
+      { "untilM": 2500, "kind": "forest" },
+      { "untilM": 3100, "kind": "grass" },
+      { "untilM": null, "kind": "rock" }
+    ]
+  },
+  "slamet": {
+    "n": 385,
+    "k": 128,
+    "cellM": 52,
+    "halfWidthKm": 17,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1500, "kind": "farmland" },
+      { "untilM": 2400, "kind": "forest" },
+      { "untilM": 3000, "kind": "grass" },
+      { "untilM": null, "kind": "rock" }
+    ]
+  },
+  "andong": {
+    "n": 257,
+    "k": 96,
+    "cellM": 30,
+    "halfWidthKm": 8,
+    "sun": { "azimuthDeg": 55, "elevationDeg": 38 },
+    "zones": [
+      { "untilM": 1400, "kind": "farmland" },
+      { "untilM": 1650, "kind": "forest" },
+      { "untilM": null, "kind": "grass" }
+    ]
+  }
+}

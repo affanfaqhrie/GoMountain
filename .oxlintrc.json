@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "react-perf", "typescript"],
+  "jsPlugins": ["oxlint-tailwindcss"],
+  "settings": {
+    "tailwindcss": {
+      "entryPoint": "src/index.css"
+    }
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "tailwindcss/no-contradicting-classname": "error",
+    "tailwindcss/no-unknown-classname": "warn"
+  }
+}
