@@ -6,7 +6,9 @@
 
 const API_BASE = '';
 // Mode API aktif kalau halaman dilayani server produksi (port 3000) ATAU proxy dev aktif.
-const IS_API = import.meta.env?.VITE_API_MODE === 'api' || window.location.port === '3000';
+const IS_API = import.meta.env.PROD ||
+  import.meta.env?.VITE_API_MODE === 'api' ||
+  window.location.port === '3000';
 
 // Event browser yang dilempar setiap kali admin berhasil menambah/mengubah/menghapus data,
 // agar halaman publik bisa menyegarkan datanya tanpa reload halaman.

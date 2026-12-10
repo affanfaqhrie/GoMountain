@@ -102,7 +102,9 @@ function AppData() {
 
   useEffect(() => {
     if (!inBrowser) return;
-    const inApiMode = import.meta.env?.VITE_API_MODE === 'api' || window.location.port === '3000';
+    const inApiMode = import.meta.env.PROD ||
+  import.meta.env?.VITE_API_MODE === 'api' ||
+  window.location.port === '3000';
     if (!inApiMode) return;
 
     let on = true;
