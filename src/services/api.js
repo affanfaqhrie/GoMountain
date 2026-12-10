@@ -8,6 +8,10 @@ const API_BASE = '';
 // Mode API aktif kalau halaman dilayani server produksi (port 3000) ATAU proxy dev aktif.
 const IS_API = import.meta.env?.VITE_API_MODE === 'api' || window.location.port === '3000';
 
+// Event browser yang dilempar setiap kali admin berhasil menambah/mengubah/menghapus data,
+// agar halaman publik bisa menyegarkan datanya tanpa reload halaman.
+export const DATA_CHANGED_EVENT = 'gomountain:data-changed';
+
 const req = async (path, options = {}) => {
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
@@ -58,25 +62,36 @@ export const adminAuth = {
 
 const j = (method, body) => ({ method, body: JSON.stringify(body) });
 
+// Bungkus mutasi CRUD supaya UI publik otomatis tahu datanya berubah.
+const mutating = (fn) => async (...args) => {
+  const result = await fn(...args);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+  return result;
+};
+
 export const adminApi = {
   mountains: {
     list: (all = false) => req(`/api/admin/mountains${all ? '?all=1' : ''}`),
     get: (id) => req(`/api/admin/mountains/${id}`),
-    create: (payload) => req('/api/admin/mountains', j('POST', payload)),
-    update: (id, payload) => req(`/api/admin/mountains/${id}`, j('PUT', payload)),
-    remove: (id) => req(`/api/admin/mountains/${id}`, { method: 'DELETE' }),
+    create: mutating((payload) => req('/api/admin/mountains', j('POST', payload))),
+    update: mutating((id, payload) => req(`/api/admin/mountains/${id}`, j('PUT', payload))),
+    remove: mutating((id) => req(`/api/admin/mountains/${id}`, { method: 'DELETE' })),
   },
   trails: {
     list: (mountainId) => req(`/api/admin/mountains/${mountainId}/trails`),
-    create: (mountainId, payload) => req(`/api/admin/mountains/${mountainId}/trails`, j('POST', payload)),
-    update: (id, payload) => req(`/api/admin/trails/${id}`, j('PUT', payload)),
-    remove: (id) => req(`/api/admin/trails/${id}`, { method: 'DELETE' }),
+    create: mutating((mountainId, payload) =>
+      req(`/api/admin/mountains/${mountainId}/trails`, j('POST', payload)),
+    ),
+    update: mutating((id, payload) => req(`/api/admin/trails/${id}`, j('PUT', payload))),
+    remove: mutating((id) => req(`/api/admin/trails/${id}`, { method: 'DELETE' })),
   },
   posts: {
     list: (trailId) => req(`/api/admin/trails/${trailId}/posts`),
-    create: (trailId, payload) => req(`/api/admin/trails/${trailId}/posts`, j('POST', payload)),
-    update: (id, payload) => req(`/api/admin/posts/${id}`, j('PUT', payload)),
-    remove: (id) => req(`/api/admin/posts/${id}`, { method: 'DELETE' }),
+    create: mutating((trailId, payload) =>
+      req(`/api/admin/trails/${trailId}/posts`, j('POST', payload)),
+    ),
+    update: mutating((id, payload) => req(`/api/admin/posts/${id}`, j('PUT', payload))),
+    remove: mutating((id) => req(`/api/admin/posts/${id}`, { method: 'DELETE' })),
   },
 };
 

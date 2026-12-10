@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useLayoutEffect, useRef } from 'react';
-import { loadMountains } from './services/api.js';
+import { loadMountains, DATA_CHANGED_EVENT } from './services/api.js';
 import staticData from './data/data.json';
 import AdminApp from './admin/AdminApp.jsx';
 import { AuthProvider } from './auth/AuthContext.jsx';
@@ -91,22 +91,54 @@ function LocalizedRoutes({ data }) {
 }
 
 // Sumber data halaman publik: file statis (mode default) atau API SQLite
-// (VITE_API_MODE=api). Data dimuat sekali saat aplikasi dibuka.
+// (VITE_API_MODE=api). Data dimuat sekali saat aplikasi dibuka, lalu diperbarui
+// otomatis setiap admin menambah/mengubah/menghapus data (event DATA_CHANGED_EVENT),
+// saat kembali ke halaman publik dari /admin, atau saat tab kembali difokuskan.
+// Di mode statis (tanpa API) tidak ada sumber data baru, jadi pembaruan hanya di mode API.
 function AppData() {
   const [data, setData] = useState(staticData);
   const inBrowser = typeof window !== 'undefined';
+  const { pathname } = useLocation();
+
   useEffect(() => {
     if (!inBrowser) return;
+    const inApiMode = import.meta.env?.VITE_API_MODE === 'api' || window.location.port === '3000';
+    if (!inApiMode) return;
+
     let on = true;
-    loadMountains()
-      .then((d) => {
-        if (on && d) setData(d);
-      })
-      .catch(() => {});
+    const refresh = () => {
+      loadMountains()
+        .then((d) => {
+          if (on && d) setData(d);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    window.addEventListener(DATA_CHANGED_EVENT, refresh);
+
+    // Kembali dari dashboard admin ke halaman publik → segarkan datanya.
+    const wasAdmin = pathname.startsWith('/admin');
+    if (wasAdmin) {
+      const t = setTimeout(refresh, 0);
+      return () => {
+        on = false;
+        window.removeEventListener(DATA_CHANGED_EVENT, refresh);
+        clearTimeout(t);
+      };
+    }
+
+    // Tab kembali difokuskan → segarkan data (mis. admin menyimpan di tab lain).
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       on = false;
+      window.removeEventListener(DATA_CHANGED_EVENT, refresh);
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [inBrowser]);
+  }, [inBrowser, pathname]);
+
   return <LocalizedRoutes data={data} />;
 }
 

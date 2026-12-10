@@ -132,3 +132,124 @@ Langkah-langkah:
 3. **Update** — tombol edit mengisi modal dengan data baris; server menjalankan `UPDATE` + `updated_at`.
 4. **Delete** — konfirmasi dulu; penghapusan gunung/jalur ikut menghapus anak-anaknya karena `ON DELETE CASCADE`.
 5. Data yang sudah tersimpan otomatis muncul di halaman pendaki karena keduanya membaca tabel yang sama.
+
+## 4. Alur Navigasi Dashboard Admin (Ringkasan, Data Gunung, Jalur Pendakian)
+
+Diagram berikut menggambarkan alur navigasi dan interaksi pada tampilan baru
+dashboard admin (`src/admin/AdminApp.jsx`) baik di desktop (sidebar kiri)
+maupun mobile (header atas + bottom navigation).
+
+```mermaid
+flowchart TD
+    A["Admin terautentikasi (/admin)"] --> B{"Ukuran layar?"}
+    B -- "Desktop >= 768px" --> C["Sidebar kiri (Ringkasan, Data Gunung, Jalur Pendakian, Keluar)"]
+    B -- "Mobile < 768px" --> D["Header atas + Bottom Nav (Ringkasan, Gunung, Jalur, Keluar)"]
+
+    C --> E["Menu Ringkasan (/admin)"]
+    D --> E
+    E --> E1["useAdminOverview: muat gunung + semua jalur"]
+    E1 --> E2["Tampil banner perhatian, 4 kartu statistik, pratinjau Data gunung"]
+    E2 -- "Klik Tinjau jalur" --> G["Jalur Pendakian (/admin/jalur)"]
+    E2 -- "Klik Lihat semua" --> F["Data Gunung (/admin/gunung)"]
+    E2 -- "Klik baris gunung" --> G1["Jalur gunung terpilih (/admin/gunung/:mountainId)"]
+
+    C --> F
+    D --> F
+    F --> F1["4 kartu statistik + daftar lengkap gunung"]
+    F1 -- "Tambah / Edit / Hapus" --> FM["EntityModal -> adminApi.mountains -> reload"]
+    F1 -- "Klik baris / Kelola jalur" --> G1
+
+    C --> G
+    D --> G
+    G --> G1
+    G1 --> G2["Pilih gunung, legenda status, tab jalur (Via ...)"]
+    G2 --> G3["Lihat Peta 2D / Gunung 3D, Profil ketinggian, Timeline pos"]
+    G3 -- "Tambah / Edit / Hapus jalur" --> GM["EntityModal -> adminApi.trails -> reload"]
+    G3 -- "Tambah / Edit / Hapus pos" --> PM["EntityModal -> adminApi.posts -> reload"]
+    G3 -- "Klik Kelola pos" --> P["PostsPanel (/admin/gunung/:mountainId/jalur/:trailId)"]
+
+    C -- "Klik Keluar" --> L["adminAuth.logout -> /admin/masuk"]
+    D -- "Klik Keluar" --> L
+    E --> AV["Avatar admin -> Lihat situs publik (/)"]
+```
+
+Langkah-langkah:
+
+1. Setelah lolos guard sesi (`AdminContext`), admin masuk ke **Ringkasan** (`/admin`) yang menghitung total gunung, total jalur, jalur terverifikasi (`resmi`), dan jalur yang belum dikonfirmasi secara langsung dari `adminApi`.
+2. Tombol **Tinjau jalur** mengarahkan admin ke **Jalur Pendakian** dengan fokus ke gunung yang masih memiliki jalur belum terkonfirmasi; tautan **Lihat semua** membuka **Data Gunung**.
+3. Di **Data Gunung** (`/admin/gunung`), admin dapat menambah, mengubah, dan menghapus gunung lewat `EntityModal` atau masuk ke daftar jalur masing-masing gunung.
+4. Di **Jalur Pendakian** (`/admin/jalur` atau `/admin/gunung/:mountainId`), admin dapat berpindah gunung dan tab jalur, melihat pratinjau peta 2D/3D serta profil ketinggian, sekaligus melakukan CRUD jalur dan titik pos langsung (atau membuka tabel lengkap di `PostsPanel`).
+
+## 5. Alur Visualisasi Peta 2D, Gunung 3D, dan Profil Ketinggian
+
+Digunakan pada halaman detail gunung (`Detail.jsx`) dan panel jalur admin
+(`TrailsPanel.jsx`) untuk menampilkan rute pendakian serta sinkronisasi
+elevasi.
+
+```mermaid
+flowchart TD
+    A["Jalur dipilih + koordinat tersedia"] --> B{"Terrain 3D tersedia? (hasTerrain3d)"}
+    B -- Tidak --> C["Tampilkan Peta 2D (TrailMap)"]
+    B -- Ya --> D["Tampilkan tab Peta 2D & Gunung 3D"]
+
+    D -- "Tab Peta 2D" --> C
+    C --> C1["Proyeksi Web Mercator + tile Esri World Imagery"]
+    C1 --> C2["Interaksi: drag pan, tombol +/- zoom, panah keyboard"]
+
+    D -- "Tab Gunung 3D" --> E["Lazy load MountainExplorer"]
+    E --> F{"Cek dukungan WebGL (useWebGL)"}
+    F -- Tidak didukung --> C
+    F -- Didukung --> G["Muat /terrain/slug.bin & .json (useTerrain)"]
+    G --> H["Muat derivedRoutes atau hitung profil runtime"]
+    H --> I["Render Three.js (MountainCanvas + MountainScene + MountainControls)"]
+
+    C --> J["Grafik Profil Ketinggian (Elevation) + Daftar Pos"]
+    I --> J
+    J -- "Klik titik / geser probe" --> K["Sinkron selMarker, selPos, dan probe 3D <-> Grafik"]
+```
+
+Langkah-langkah:
+
+1. Sistem memeriksa apakah gunung memiliki aset terrain 3D (`hasTerrain3d`) dan koordinat rute.
+2. Pada mode **Peta 2D**, `TrailMap` memproyeksikan titik OpenStreetMap ke citra satelit Esri (dengan latar kontur SVG cadangan jika tile gagal dimuat).
+3. Pada mode **Gunung 3D**, `MountainExplorer` dimuat secara lazy, memeriksa WebGL (`useWebGL`), lalu mengunduh heightmap `.bin`/`.json` dan data rute turunan untuk dirender dengan Three.js.
+4. Interaksi klik atau probe pada grafik `Elevation`, daftar pos, dan marker 3D saling tersinkronisasi dua arah.
+
+## 6. Alur Akun Pengguna Publik (Daftar, Masuk, Reset Kata Sandi)
+
+Alur autentikasi akun pendaki di sisi peramban (`AuthContext.jsx` &
+`services/auth.js`), termasuk rute `/daftar`, `/masuk`, dan `/lupa-kata-sandi`.
+
+```mermaid
+flowchart TD
+    A["Pengguna membuka menu akun"] --> B{"Pilih halaman auth"}
+
+    B -- "/daftar" --> R1["Register.jsx: isi nama, email, kata sandi"]
+    R1 --> R2{"Validasi form (useForm)"}
+    R2 -- Tidak valid --> R3["Tampilkan error per field"]
+    R3 --> R1
+    R2 -- Valid --> R4["auth.register -> simpan sesi AuthContext"]
+    R4 -- Berhasil --> H["Redirect ke Beranda (/)"]
+    R4 -- Gagal --> R5["Tampilkan FormAlert"]
+
+    B -- "/lupa-kata-sandi" --> P1["ResetPassword.jsx: isi email + kata sandi baru"]
+    P1 --> P2{"Validasi email & sandi"}
+    P2 -- Tidak valid --> P3["Tampilkan error per field"]
+    P3 --> P1
+    P2 -- Valid --> P4["auth.resetPassword"]
+    P4 -- Berhasil --> H
+    P4 -- Gagal --> P5["Tampilkan FormAlert"]
+
+    B -- "/masuk" --> L1["Login.jsx: isi email + kata sandi"]
+    L1 --> L2["loginWithFallback -> cek admin jika Gmail, lalu auth.login"]
+    L2 -- "Admin valid" --> AD["Redirect ke /admin"]
+    L2 -- "User valid" --> H
+    L2 -- Gagal --> L3["Tampilkan FormAlert"]
+```
+
+Langkah-langkah:
+
+1. Semua formulir publik menggunakan `useForm` dengan validasi per-field (`nameError`, `emailError`, `passwordError`) dan pesan kesalahan terlokalisasi (`id` / `en`).
+2. Pendaftaran (`/daftar`) dan pembaruan kata sandi (`/lupa-kata-sandi`) diteruskan ke `auth.register` dan `auth.resetPassword`, lalu mengarahkan pengguna kembali ke beranda (`/`).
+3. Halaman `/masuk` mencoba autentikasi admin terlebih dahulu jika alamat memakai domain `@gmail.com`, dan otomatis fallback ke akun pengguna biasa bila bukan admin.
+
